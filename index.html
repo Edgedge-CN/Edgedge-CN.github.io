@@ -1,51 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Hello World</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第 2 页 PPT：什么是电动势？用“快递站”打比方</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 40px; 
-            background: #f7f7f7; 
-            color: #222; 
-        }
-        header { 
-            text-align: center; 
-            margin-bottom: 30px; 
-        }
-        main { 
-            background: #fff; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06); 
-            max-width: 600px; 
-            margin: 0 auto; 
-        }
-        h1 { color: #4169e1; }
-        footer { 
-            text-align: center; 
-            margin-top: 40px; 
-            color: #aaa; 
-        }
+        body { font-family: '微软雅黑', Arial, sans-serif; padding: 30px; background-color: #f5f5f5; }
+        .container { display: flex; gap: 50px; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .text-box { flex: 1; }
+        h2 { color: #2c3e50; font-size: 28px; margin-bottom: 15px; }
+        p { font-size: 18px; line-height: 1.6; color: #34495e; }
+        .analogy-box { flex: 1; background-color: #ecf0f1; padding: 20px; border-radius: 10px; border-left: 5px solid #3498db; }
+        .key-word { color: #3498db; font-weight: bold; }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Hello world!</h1>
-    </header>
-    <main>
-        <p>This is a simple HTML page.</p>
-        <p>woah</p>
-        <ul>
-            <li>ln</li>
-            <li>90d822</li>
-            <li>dddddd</li>
-        </ul>
-    </main>
-    <footer>
-        &copy; 2025 none
-    </footer>
+    <div class="container">
+        <div class="text-box">
+            <h2>什么是电动势？</h2>
+            <p>简单说：电动势（用字母 <span class="key-word">E</span> 表示）是<strong>电源把正电荷从负极“搬到”正极的能力</strong>。</p>
+            <p>就像爬山需要“力气”，电荷在电源里“搬家”也需要能量——电动势就是衡量这种“能量能力”的物理量。</p>
+        </div>
+        <div class="analogy-box">
+            <h3>生活类比：快递站</h3>
+            <p>1. 电源 = 快递站</p>
+            <p>2. 正电荷 = 快递包裹</p>
+            <p>3. 电动势 = 快递员的“搬运能力”</p>
+            <p>快递员越能干（E越大），包裹（电荷）越快被送到目的地！</p>
+        </div>
+    </div>
 </body>
 </html>
