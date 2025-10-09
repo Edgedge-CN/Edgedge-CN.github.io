@@ -1,36 +1,122 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edgedge site</title>
-    <style>
-        body { font-family: '微软雅黑', Arial, sans-serif; padding: 30px; background-color: #f5f5f5; }
-        .container { display: flex; gap: 50px; align-items: center; max-width: 1200px; margin: 0 auto; }
-        .text-box { flex: 1; }
-        h2 { color: #2c3e50; font-size: 28px; margin-bottom: 15px; }
-        p { font-size: 18px; line-height: 1.6; color: #34495e; }
-        .analogy-box { flex: 1; background-color: #ecf0f1; padding: 20px; border-radius: 10px; border-left: 5px solid #3498db; }
-        .key-word { color: #3498db; font-weight: bold; }
-    </style>
+  <meta charset="UTF-8">
+  <title>Water & Voltage Analogy Animation</title>
+  <style>
+    body { background: #f0f0f0; text-align: center; }
+    canvas { background: #fff; border: 1px solid #ccc; margin: 20px; }
+    #controls { margin-bottom: 10px; }
+    #label { font-family: sans-serif; font-size: 18px; margin-top: 10px; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="text-box">
-            <h2>电流从哪来？</h2>
-            <p></p>
-            <p>null</p>
-        </div>
-        <div class="analogy-box">
-            <h3>类比</h3>
-            <p>1. 电源</p>
-            <p>2. 正电荷 = 快递包裹</p>
-            <p>3. 电动势 = 快递员的“搬运能力”</p>
-            <p></p>
-        </div>
-    </div>
-        <script>
-        import canvas as cvs
-        </script>
+  <div id="controls">
+    <label for="voltageSlider">Voltage Difference:</label>
+    <input type="range" id="voltageSlider" min="10" max="100" value="60">
+    <span id="voltageValue">60</span>
+  </div>
+  <canvas id="canvas" width="600" height="300"></canvas>
+  <div id="label">
+    <strong>Water Level = Voltage<br>
+    Water Flow = Electric Current</strong>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('voltageSlider');
+    const voltageValue = document.getElementById('voltageValue');
+
+    let voltageDiff = Number(slider.value);
+    slider.oninput = function() {
+      voltageDiff = Number(this.value);
+      voltageValue.textContent = this.value;
+    };
+
+    // Tank parameters
+    const tankWidth = 80, tankHeight = 200;
+    const leftTankX = 100, rightTankX = 420, tankY = 50;
+    const pipeY = tankY + tankHeight/2;
+    const pipeWidth = rightTankX - (leftTankX + tankWidth);
+
+    // Water levels
+    let leftLevel = voltageDiff;
+    let rightLevel = 10;
+    let flowParticles = [];
+
+    function drawTank(x, waterLevel, label) {
+      // Tank
+      ctx.strokeStyle = "#444";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, tankY, tankWidth, tankHeight);
+
+      // Water
+      ctx.fillStyle = "#48a9e6";
+      ctx.fillRect(x+1, tankY + tankHeight - waterLevel, tankWidth-2, waterLevel);
+
+      // Label
+      ctx.fillStyle = "#222";
+      ctx.font = "16px sans-serif";
+      ctx.fillText(label, x + tankWidth/2 - 25, tankY + tankHeight + 25);
+    }
+
+    function drawPipe() {
+      ctx.fillStyle = "#b0b0b0";
+      ctx.fillRect(leftTankX + tankWidth, pipeY-10, pipeWidth, 20);
+      ctx.strokeStyle = "#888";
+      ctx.strokeRect(leftTankX + tankWidth, pipeY-10, pipeWidth, 20);
+    }
+
+    function updateWaterLevels() {
+      // Water levels behave so left tank drains and right tank fills gradually (simple sim)
+      const flowSpeed = (voltageDiff - rightLevel) * 0.02;
+      leftLevel = Math.max(10, leftLevel - flowSpeed);
+      rightLevel = Math.min(voltageDiff, rightLevel + flowSpeed);
+    }
+
+    function drawFlowParticles() {
+      // Add new particles based on flow speed
+      const numParticles = Math.floor((leftLevel - rightLevel) * 0.2);
+      for (let i = 0; i < numParticles; i++) {
+        flowParticles.push({
+          x: leftTankX + tankWidth + 5,
+          y: pipeY,
+          vy: (Math.random() - 0.5) * 1.5,
+        });
+      }
+      // Animate particles
+      ctx.fillStyle = "#48a9e6";
+      flowParticles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + p.vy, 5, 0, 2 * Math.PI);
+        ctx.fill();
+        p.x += 2 + (leftLevel - rightLevel)/50;
+        p.y += p.vy;
+      });
+      // Remove particles that have exited the pipe
+      flowParticles = flowParticles.filter(p => p.x < rightTankX);
+    }
+
+    function drawVoltageLabels() {
+      ctx.fillStyle = "#e64a48";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("High Voltage (Water Pressure)", leftTankX-20, tankY-10);
+      ctx.fillStyle = "#222";
+      ctx.fillText("Low Voltage", rightTankX, tankY-10);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawTank(leftTankX, leftLevel, "Source");
+      drawTank(rightTankX, rightLevel, "Destination");
+      drawPipe();
+      drawFlowParticles();
+      drawVoltageLabels();
+      updateWaterLevels();
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
 </body>
 </html>
